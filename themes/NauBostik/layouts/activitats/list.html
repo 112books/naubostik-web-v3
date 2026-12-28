@@ -24,16 +24,19 @@
 {{ end }}
 
 {{/* Columna 1: les 3 properes activitats pròpies / Bloc B: la resta de pròpies + entitats (per poder-les filtrar totes juntes) */}}
-{{ $propiesFutSlice = $propiesFutSlice.ByDate }}
+{{/* ByDate sobre una llista buida atura la construcció: només s'ordena si hi ha res. */}}
+{{ if $propiesFutSlice }}{{ $propiesFutSlice = $propiesFutSlice.ByDate }}{{ end }}
 {{ $destacades  := first 3 $propiesFutSlice }}
 {{ $properesFut := slice }}
 {{ range (after 3 $propiesFutSlice) }}
   {{ $properesFut = $properesFut | append . }}
 {{ end }}
-{{ range $entitatsFutSlice.ByDate }}
-  {{ $properesFut = $properesFut | append . }}
+{{ if $entitatsFutSlice }}
+  {{ range $entitatsFutSlice.ByDate }}
+    {{ $properesFut = $properesFut | append . }}
+  {{ end }}
 {{ end }}
-{{ $properesFut = $properesFut.ByDate }}
+{{ if $properesFut }}{{ $properesFut = $properesFut.ByDate }}{{ end }}
 {{ $entitatsFut := $entitatsFutSlice }}
 
 {{/* Llista d'entitats presents al Bloc B, per omplir el filtre */}}
