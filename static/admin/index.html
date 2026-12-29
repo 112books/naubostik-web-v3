@@ -1,44 +1,115 @@
 <!doctype html>
-<html>
+<html lang="ca">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
   <title>Gestor de continguts — Nau Bostik</title>
+  <link rel="icon" href="data:,">
   <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    #nc-root { min-height: 100vh; }
-
-    .cms-footer { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; font-size: 0.75rem; color: #666; border-top: 1px solid #eee; background: #fafafa; flex-wrap: wrap; gap: 0.5rem; }
-    .cms-footer a { color: #c41e3a; text-decoration: none; font-weight: 600; }
-    .cms-footer a:hover { text-decoration: underline; }
-    .cms-footer .cms-footer__right a { color: #999; font-weight: normal; margin-left: 1rem; }
-    .cms-footer .cms-footer__right a:hover { color: #666; }
-
-    .nc-button-primary, .nc-button-primary:hover { background-color: #c41e3a !important; border-color: #c41e3a !important; }
-    .nc-text-primary { color: #c41e3a !important; }
-    .nc-border-primary { border-color: #c41e3a !important; }
-    .nc-text-primary { color: #c41e3a !important; }
-    .nc-border-primary { border-color: #c41e3a !important; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: #f7f7f5; color: #333;
+    }
+    #carregant {
+      position: fixed; inset: 0; display: grid; place-content: center;
+      gap: .75rem; text-align: center; background: #f7f7f5; z-index: 9999;
+    }
+    #carregant .punt {
+      width: 2rem; height: 2rem; margin: 0 auto; border-radius: 50%;
+      border: 3px solid #ddd; border-top-color: #c81e1e;
+      animation: gira .8s linear infinite;
+    }
+    #carregant p { margin: 0; font-size: .95rem; color: #666; max-width: 26rem; line-height: 1.5; }
+    @keyframes gira { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #carregant .punt { animation: none; } }
+    /* Color de marca de la Nau Bostik i peu amb el manual i les incidències */
+    :root { --cms-accent: #c41e3a; }
+    body { padding-bottom: 2.2rem; }
+    .cms-peu {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: .5rem; padding: .45rem 1rem; font-size: .75rem;
+      color: #666; background: #fafafa; border-top: 1px solid #eee;
+    }
+    .cms-peu a { color: #c41e3a; font-weight: 600; text-decoration: none; }
+    .cms-peu a:hover { text-decoration: underline; }
+    .cms-peu .dreta a { color: #999; font-weight: 400; margin-left: 1rem; }
   </style>
 </head>
 <body>
-  <div id="nc-root"></div>
-  <script src="https://unpkg.com/decap-cms@3.16.0/dist/decap-cms.js"></script>
-  <script>
-    function injectElements() {
-      var root = document.getElementById('nc-root');
-      if (!root) return;
-      if (!document.getElementById('cms-footer')) {
-        var footer = document.createElement('div');
-        footer.id = 'cms-footer';
-        footer.className = 'cms-footer';
-        footer.innerHTML = '<div class="cms-footer__left"><a href="/naubostik-web-v3/manual-cms/" target="_blank" rel="noopener">📖 Manual d\'Editors</a></div><div class="cms-footer__right"><a href="https://github.com/112books/naubostik-web-v3/issues" target="_blank" rel="noopener">Issues</a><span>Nau Bostik CMS v1.0</span></div>';
-        root.appendChild(footer);
-      }
-    }
+  <div id="carregant">
+    <div class="punt"></div>
+    <p>Carregant l'editor…</p>
+  </div>
 
-    var observer = new MutationObserver(function() { injectElements(); });
-    observer.observe(document.body, { childList: true, subtree: true });
+  <!--
+    Sveltia CMS · bundle autoallotjat (opció per defecte)
+    Versió pinada: 5.26.1
+    Actualitza amb: ./scripts/update-vendor.sh
+
+    Ha de ser un script CLÀSSIC (sense type="module") i amb un src que acabi en
+    «/sveltia-cms.js»: el CMS es localitza amb document.currentScript o amb aquest
+    selector per saber on són els chunks. Amb type="module" no s'inicia.
+  -->
+  <script src="./sveltia-cms.js"></script>
+
+  <!--
+    Alternativa: CDN pinada amb SRI (si no vols autoallotjar el bundle).
+    Descomenta aquest bloc i comenta l'anterior.
+    <script
+      src="https://unpkg.com/@sveltia/cms@5.26.1/dist/sveltia-cms.js"
+      integrity="sha384-7hfFSCfS/2Qe5QzusSV8Ez7znAchBSTJbBJGc81ttgtzJKbprPZRnuY89o3LsW0p"
+      crossorigin="anonymous"></script>
+  -->
+
+  <script>
+    (function () {
+      var loader = document.getElementById('carregant');
+      function amagar() { loader.style.display = 'none'; }
+
+      // Sveltia munta la seva interfície dins <body>: quan apareix un element
+      // que no és nostre, amaguem la pantalla de càrrega.
+      var obs = new MutationObserver(function (mutacions) {
+        for (var i = 0; i < mutacions.length; i++) {
+          var afegits = mutacions[i].addedNodes;
+          for (var j = 0; j < afegits.length; j++) {
+            var n = afegits[j];
+            if (n.nodeType === 1 && n.id !== 'carregant' &&
+                !/^(SCRIPT|STYLE|LINK|META)$/.test(n.tagName)) {
+              amagar();
+              obs.disconnect();
+              return;
+            }
+          }
+        }
+      });
+      obs.observe(document.body, { childList: true });
+
+      setTimeout(function () {
+        if (loader.style.display !== 'none') {
+          loader.innerHTML =
+            '<p>No s\'ha pogut carregar l\'editor.<br>' +
+            'Comprova la connexió i recarrega la pàgina. Si torna a passar, ' +
+            'obre la consola del navegador (F12) i passa el missatge a qui et dona suport.</p>';
+        }
+      }, 20000);
+    })();
+  </script>
+  <script>
+    // Peu del panell (manual d'editors, incidències). Sveltia munta la interfície
+    // dins <body>, així que l'afegim al final del cos.
+    (function () {
+      if (document.getElementById('cms-peu')) return;
+      var peu = document.createElement('div');
+      peu.id = 'cms-peu';
+      peu.className = 'cms-peu';
+      peu.innerHTML =
+        '<div><a href="/naubostik-web-v3/manual-cms/" target="_blank" rel="noopener">Manual d\'editors</a></div>' +
+        '<div class="dreta"><a href="https://github.com/112books/naubostik-web-v3/issues" target="_blank" rel="noopener">Incidències</a><span>Nau Bostik CMS</span></div>';
+      document.body.appendChild(peu);
+    })();
   </script>
 </body>
 </html>

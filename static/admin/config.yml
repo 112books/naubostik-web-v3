@@ -1,9 +1,11 @@
+# Backend GitHub. Sveltia CMS no admet auth_type: redirect (el que feia servir
+# Decap amb el Cloudflare Worker d'OAuth), de manera que s'inicia sessio amb un
+# PAT de GitHub, com a pocallum.cat i naubostik.com. El worker
+# (naubostik-cms-auth.hola-78f.workers.dev) queda al seu lloc, sense usar.
 backend:
   name: github
   repo: 112books/naubostik-web-v3
   branch: main
-  base_url: https://naubostik-cms-auth.hola-78f.workers.dev
-  auth_type: redirect
 
 logo_url: https://112books.github.io/naubostik-web-v3/img/logos/logo-nau-bostik.png
 
