@@ -25,3 +25,6 @@ graphify-out/
 
 # Konsento — app independent (repo propi: 112books/konsento)
 /konsento/
+
+# Copies de seguretat dels scripts del CMS (rollout.sh, sync.sh)
+*.bak-*
